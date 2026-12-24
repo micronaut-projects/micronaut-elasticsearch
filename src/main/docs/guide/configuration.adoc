@@ -31,7 +31,15 @@ Once you have the above configuration in place then you can inject the `co.elast
 
 snippet::io.micronaut.docs.configuration.elasticsearch.InfoService[tags="query", indent="0", project-base="test-suite"]
 
+[.lang-java.lang-groovy.lang-scala]
+--
 <1> `client` is an instance of the `co.elastic.clients.elasticsearch.ElasticsearchClient` bean.
+--
+
+[.lang-typescript]
+--
+<1> `client` is an instance of the `co.elastic.clients.elasticsearch.ElasticsearchAsyncClient` bean. Its methods return promises, so awaiting a response doesn't block the event loop.
+--
 
 For more information on executing different operations using ElasticsearchClient please read the https://www.elastic.co/guide/en/elasticsearch/client/java-api-client/current/index.html[Elasticsearch Documentation^].
 
