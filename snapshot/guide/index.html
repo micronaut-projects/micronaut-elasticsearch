@@ -236,10 +236,22 @@ httpHosts = "http://localhost:9200,http://127.0.0.2:9200"</code></pre>
 <div class="paragraph">
 <p>Once you have the above configuration in place then you can inject the <code>co.elastic.clients.elasticsearch.ElasticsearchClient</code>, the <code>co.elastic.clients.elasticsearch.ElasticsearchAsyncClient</code> or the <code>org.elasticsearch.client.RestClient</code> bean. The following is the simplest way to get Elasticsearch information using the ElasticsearchClient:</p>
 </div>
-<div class="listingblock">
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">InfoResponse response =
+        client.info(); // <b class="conum">(1)</b></code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
 <div class="content">
 <pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">InfoResponse response =
-        client.info() <i class="conum" data-value="1"></i><b>(1)</b></code></pre>
+        client.info() // <b class="conum">(1)</b></code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-scala hljs" data-lang="scala">val response =
+  client.info() // <b class="conum">(1)</b></code></pre>
 </div>
 </div>
 <div class="colist arabic">
@@ -345,17 +357,108 @@ localAddress = "198.57.151.22"</code></pre>
 <h2 id="_modify_the_http_client_configurations">Modify the HTTP Client Configurations</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>To modify the HTTP Client configurations (e.g. request timeouts, authentication, or anything that the <a href="https://hc.apache.org/httpcomponents-client-5.1.x/current/httpclient5/apidocs/org/apache/hc/client5/http/impl/async/HttpAsyncClientBuilder.html" target="_blank" rel="noopener">HttpAsyncClientBuilder</a> allows to set). You can define a bean using <a href="https://docs.micronaut.io/latest/api/io/micronaut/context/annotation/Factory.html">Factory</a> which replaces <code>org.apache.http.impl.nio.client.HttpAsyncClientBuilder</code>.</p>
+<p>To modify the HTTP Client configurations (e.g. request timeouts, authentication, or anything that the <a href="https://hc.apache.org/httpcomponents-asyncclient-4.1.x/current/httpasyncclient/apidocs/org/apache/http/impl/nio/client/HttpAsyncClientBuilder.html" target="_blank" rel="noopener">HttpAsyncClientBuilder</a> allows to set). You can define a bean using <a href="https://docs.micronaut.io/latest/api/io/micronaut/context/annotation/Factory.html">Factory</a> which replaces <code>org.apache.http.impl.nio.client.HttpAsyncClientBuilder</code>.</p>
+</div>
+<div class="paragraph">
+<p>The builder and the credentials provider come from version 4 of Apache HttpComponents. <code>micronaut-elasticsearch</code> only brings it in at runtime, so add the following dependencies to compile your factory:</p>
+</div>
+<div class="paragraph">
+<p>        <div class="listingblock multi-language-sample">
+<div class="title"></div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-kotlin hljs" data-lang="gradle">implementation(<span class="hljs-string">"org.apache.httpcomponents:httpclient:4.5.14")</span></code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="maven">&lt;dependency&gt;
+    &lt;groupId&gt;org.apache.httpcomponents&lt;/groupId&gt;
+    &lt;artifactId&gt;httpclient&lt;/artifactId&gt;
+    &lt;version&gt;4.5.14&lt;/version&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="title"></div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="pyronaut">[tool.pyronaut.dependencies]
+runtime = [
+    <span class="hljs-string">"org.apache.httpcomponents:httpclient:4.5.14"</span>,
+]</code></pre>
+</div>
+</div>
+</p>
+</div>
+<div class="paragraph">
+<p>        <div class="listingblock multi-language-sample">
+<div class="title"></div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-kotlin hljs" data-lang="gradle">implementation(<span class="hljs-string">"org.apache.httpcomponents:httpasyncclient:4.1.5")</span></code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="maven">&lt;dependency&gt;
+    &lt;groupId&gt;org.apache.httpcomponents&lt;/groupId&gt;
+    &lt;artifactId&gt;httpasyncclient&lt;/artifactId&gt;
+    &lt;version&gt;4.1.5&lt;/version&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="title"></div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="pyronaut">[tool.pyronaut.dependencies]
+runtime = [
+    <span class="hljs-string">"org.apache.httpcomponents:httpasyncclient:4.1.5"</span>,
+]</code></pre>
+</div>
+</div>
+</p>
 </div>
 <div class="paragraph">
 <p>Following is an example to change the default credentials provider:</p>
 </div>
-<div class="listingblock">
+<div class="listingblock multi-language-sample">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">import jakarta.inject.Singleton
-import org.apache.http.auth.AuthScope
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">import io.micronaut.context.annotation.Factory;
+import io.micronaut.context.annotation.Replaces;
+import jakarta.inject.Singleton;
+import org.apache.http.auth.AuthScope;
+import org.apache.http.auth.UsernamePasswordCredentials;
+import org.apache.http.client.CredentialsProvider;
+import org.apache.http.impl.client.BasicCredentialsProvider;
+import org.apache.http.impl.nio.client.HttpAsyncClientBuilder;
+
 @Factory
-static class HttpAsyncClientBuilderFactory {
+class HttpAsyncClientBuilderFactory {
+
+    @Replaces(HttpAsyncClientBuilder.class)
+    @Singleton
+    HttpAsyncClientBuilder builder() {
+        CredentialsProvider credentialsProvider = new BasicCredentialsProvider();
+        credentialsProvider.setCredentials(AuthScope.ANY,
+                new UsernamePasswordCredentials("user", "password"));
+
+        return HttpAsyncClientBuilder.create()
+                .setDefaultCredentialsProvider(credentialsProvider);
+    }
+}</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">import io.micronaut.context.annotation.Factory
+import io.micronaut.context.annotation.Replaces
+import jakarta.inject.Singleton
+import org.apache.http.auth.AuthScope
+import org.apache.http.auth.UsernamePasswordCredentials
+import org.apache.http.client.CredentialsProvider
+import org.apache.http.impl.client.BasicCredentialsProvider
+import org.apache.http.impl.nio.client.HttpAsyncClientBuilder
+
+@Factory
+class HttpAsyncClientBuilderFactory {
 
     @Replaces(HttpAsyncClientBuilder.class)
     @Singleton
@@ -368,6 +471,29 @@ static class HttpAsyncClientBuilderFactory {
                 .setDefaultCredentialsProvider(credentialsProvider)
     }
 }</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-scala hljs" data-lang="scala">import io.micronaut.context.annotation.Factory
+import io.micronaut.context.annotation.Replaces
+import jakarta.inject.Singleton
+import org.apache.http.auth.AuthScope
+import org.apache.http.auth.UsernamePasswordCredentials
+import org.apache.http.impl.client.BasicCredentialsProvider
+import org.apache.http.impl.nio.client.HttpAsyncClientBuilder
+
+@Factory
+class HttpAsyncClientBuilderFactory:
+
+  @Replaces(classOf[HttpAsyncClientBuilder])
+  @Singleton
+  def builder(): HttpAsyncClientBuilder =
+    val credentialsProvider = BasicCredentialsProvider()
+    credentialsProvider.setCredentials(AuthScope.ANY, UsernamePasswordCredentials("user", "password"))
+
+    HttpAsyncClientBuilder.create()
+      .setDefaultCredentialsProvider(credentialsProvider)</code></pre>
 </div>
 </div>
 <div class="sect2">
