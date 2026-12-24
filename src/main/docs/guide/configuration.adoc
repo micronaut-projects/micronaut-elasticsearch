@@ -33,6 +33,9 @@ snippet::io.micronaut.docs.configuration.elasticsearch.InfoService[tags="query",
 
 <1> `client` is an instance of the `co.elastic.clients.elasticsearch.ElasticsearchClient` bean.
 
+[.lang-typescript]
+NOTE: In TypeScript `client` is an instance of the `co.elastic.clients.elasticsearch.ElasticsearchAsyncClient` bean. Its methods return promises, so awaiting a response doesn't block the event loop.
+
 For more information on executing different operations using ElasticsearchClient please read the https://www.elastic.co/guide/en/elasticsearch/client/java-api-client/current/index.html[Elasticsearch Documentation^].
 
 == Modify the Default Request Configurations
