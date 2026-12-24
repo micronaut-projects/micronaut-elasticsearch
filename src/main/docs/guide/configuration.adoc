@@ -29,10 +29,7 @@ See the API for api:elasticsearch.DefaultElasticsearchConfigurationProperties[] 
 
 Once you have the above configuration in place then you can inject the `co.elastic.clients.elasticsearch.ElasticsearchClient`, the `co.elastic.clients.elasticsearch.ElasticsearchAsyncClient` or the `org.elasticsearch.client.RestClient` bean. The following is the simplest way to get Elasticsearch information using the ElasticsearchClient:
 
-[source,groovy]
-----
-include::test-suite-groovy/src/test/groovy/io/micronaut/docs/configuration/elasticsearch/ElasticsearchSpec.groovy[tags=query,indent=0]
-----
+snippet::io.micronaut.docs.configuration.elasticsearch.InfoService[tags="query", indent="0", project-base="test-suite"]
 
 <1> `client` is an instance of the `co.elastic.clients.elasticsearch.ElasticsearchClient` bean.
 
@@ -61,12 +58,7 @@ To modify the HTTP Client configurations (e.g. request timeouts, authentication,
 
 Following is an example to change the default credentials provider:
 
-[source,groovy]
-----
-include::test-suite-groovy/src/test/groovy/io/micronaut/docs/configuration/elasticsearch/ElasticsearchSpec.groovy[tags=httpClientFactoryImports,indent=0]
-include::test-suite-groovy/src/test/groovy/io/micronaut/docs/configuration/elasticsearch/ElasticsearchSpec.groovy[tags=singletonImports,indent=0]
-include::test-suite-groovy/src/test/groovy/io/micronaut/docs/configuration/elasticsearch/ElasticsearchSpec.groovy[tags=httpClientFactory,indent=0]
-----
+snippet::io.micronaut.docs.configuration.elasticsearch.HttpAsyncClientBuilderFactory[tags="class", project-base="test-suite"]
 
 === Logging
 

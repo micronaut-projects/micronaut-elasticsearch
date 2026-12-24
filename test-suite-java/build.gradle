@@ -28,6 +28,8 @@ dependencies {
     implementation(project(":micronaut-elasticsearch"))
     implementation(mn.snakeyaml)
     testImplementation(project(":test-suite-utils"))
+    testImplementation(libs.apache.http.client)
+    testImplementation(libs.apache.http.async.client)
     runtimeOnly(mnLogging.logback.classic)
 
 }
