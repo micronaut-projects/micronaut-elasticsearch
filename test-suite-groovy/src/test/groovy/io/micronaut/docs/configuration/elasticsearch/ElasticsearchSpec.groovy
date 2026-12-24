@@ -17,29 +17,14 @@
 package io.micronaut.docs.configuration.elasticsearch
 
 import co.elastic.clients.elasticsearch.ElasticsearchAsyncClient
-import co.elastic.clients.elasticsearch.ElasticsearchClient
 import co.elastic.clients.elasticsearch.core.InfoResponse
 import io.micronaut.context.ApplicationContext
-import io.micronaut.context.annotation.Factory
-import io.micronaut.context.annotation.Replaces
-import io.micronaut.elasticsearch.DefaultElasticsearchConfigurationProperties
-//tag::httpClientFactoryImports[]
-
-import jakarta.inject.Singleton
-import org.apache.http.auth.AuthScope
-//end::httpClientFactoryImports[]
-
-import org.apache.http.auth.UsernamePasswordCredentials
-import org.apache.http.client.CredentialsProvider
-import org.apache.http.impl.client.BasicCredentialsProvider
-import org.apache.http.impl.nio.client.HttpAsyncClientBuilder
 import org.testcontainers.containers.wait.strategy.LogMessageWaitStrategy
 import org.testcontainers.elasticsearch.ElasticsearchContainer
 import spock.lang.Requires
 import spock.lang.Shared
 import spock.lang.Specification
-//tag::singletonImports[]
-//end::singletonImports[]
+
 /**
  * @author Puneet Behl
  * @since 1.0.0
@@ -71,11 +56,7 @@ class ElasticsearchSpec extends Specification {
         String stats
 
         when:
-        ElasticsearchClient client = applicationContext.getBean(ElasticsearchClient)
-        //tag::query[]
-        InfoResponse response =
-                client.info() // <1>
-        //end::query[]
+        InfoResponse response = applicationContext.getBean(InfoService).info()
 
         then:
         "docker-cluster" == response.clusterName()
@@ -93,7 +74,7 @@ class ElasticsearchSpec extends Specification {
         when:
         ElasticsearchAsyncClient client = applicationContext.getBean(ElasticsearchAsyncClient)
         InfoResponse response =
-                client.info().get() // <1>
+                client.info().get()
 
         then:
         "docker-cluster" == response.clusterName()
@@ -102,35 +83,4 @@ class ElasticsearchSpec extends Specification {
         cleanup:
         applicationContext.close()
     }
-
-    void "Test overiding HttpAsyncClientBuilder bean"() {
-
-        when:
-        ApplicationContext applicationContext = ApplicationContext.run("elasticsearch.httpHosts": "http://127.0.0.1:9200,http://127.0.1.1:9200")
-
-        then:
-        applicationContext.containsBean(HttpAsyncClientBuilder)
-        applicationContext.getBean(DefaultElasticsearchConfigurationProperties).httpAsyncClientBuilder
-
-        cleanup:
-        applicationContext.close()
-
-    }
-
-    //tag::httpClientFactory[]
-    @Factory
-    static class HttpAsyncClientBuilderFactory {
-
-        @Replaces(HttpAsyncClientBuilder.class)
-        @Singleton
-        HttpAsyncClientBuilder builder() {
-            final CredentialsProvider credentialsProvider = new BasicCredentialsProvider()
-            credentialsProvider.setCredentials(AuthScope.ANY,
-                    new UsernamePasswordCredentials("user", "password"))
-
-            return HttpAsyncClientBuilder.create()
-                    .setDefaultCredentialsProvider(credentialsProvider)
-        }
-    }
-    //end::httpClientFactory[]
 }
